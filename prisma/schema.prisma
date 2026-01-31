@@ -33,6 +33,7 @@ model ProjectIntake {
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
   plans           Plan[]
+  generatedPlans  GeneratedPlan[]
 }
 
 model Plan {
@@ -61,5 +62,20 @@ model JiraPushResult {
   createdAt     DateTime @default(now())
   
   @@unique([intakeId, planVersion])
+  @@index([intakeId])
+}
+
+model GeneratedPlan {
+  id            String   @id @default(cuid())
+  intakeId      String
+  intake        ProjectIntake @relation(fields: [intakeId], references: [id], onDelete: Cascade)
+  version       Int      @default(1)
+  confidence    String   // 'High' | 'Medium' | 'Low'
+  assumptions   String?  // JSON array
+  openQuestions String?  // JSON array
+  planJson      String   // JSON string of plan structure
+  createdAt     DateTime @default(now())
+  
+  @@unique([intakeId, version])
   @@index([intakeId])
 }
