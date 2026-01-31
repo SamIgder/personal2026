@@ -1,0 +1,65 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+  
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Settings {
+  id          String   @id @default(cuid())
+  jiraBaseUrl String
+  projectKey  String   @default("SCRUM")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model ProjectIntake {
+  id              String   @id @default(cuid())
+  name            String
+  problemStatement String
+  goals           String
+  nonGoals        String?
+  stakeholders    String?
+  systemsAffected String?
+  timeline        String?
+  risks           String?
+  designLinks     String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  plans           Plan[]
+}
+
+model Plan {
+  id            String   @id @default(cuid())
+  intakeId      String
+  intake        ProjectIntake @relation(fields: [intakeId], references: [id], onDelete: Cascade)
+  version       Int      @default(1)
+  planData      String   // JSON string of Plan object
+  questionnaire String   // JSON string of questionnaire used
+  aiId          String
+  confidence    String   // 'High' | 'Medium' | 'Low'
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  
+  @@unique([intakeId, version])
+  @@index([intakeId])
+}
+
+model JiraPushResult {
+  id            String   @id @default(cuid())
+  intakeId      String
+  planVersion   Int
+  issues        String   // JSON array of {key, url, type, summary}
+  status        String   // 'SUCCESS' | 'PARTIAL' | 'FAILED'
+  errors        String?  // JSON array of error messages
+  createdAt     DateTime @default(now())
+  
+  @@unique([intakeId, planVersion])
+  @@index([intakeId])
+}
