@@ -3,11 +3,12 @@ import { db } from '@/lib/db'
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  ctx: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await ctx.params
     const intake = await db.projectIntake.findUnique({
-      where: { id: params.id },
+      where: { id },
     })
 
     if (!intake) {

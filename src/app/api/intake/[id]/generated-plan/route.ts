@@ -3,11 +3,12 @@ import { db } from '@/lib/db'
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  ctx: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await ctx.params
     const plans = await db.generatedPlan.findMany({
-      where: { intakeId: params.id },
+      where: { intakeId: id },
       orderBy: { version: 'desc' },
     })
 
@@ -31,9 +32,10 @@ export async function GET(
 
 export async function POST(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  ctx: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await ctx.params
     const body = await request.json()
     const { plan } = body
 
@@ -46,7 +48,7 @@ export async function POST(
 
     // Get the latest version for this intake
     const latestPlan = await db.generatedPlan.findFirst({
-      where: { intakeId: params.id },
+      where: { intakeId: id },
       orderBy: { version: 'desc' },
     })
 
@@ -55,7 +57,7 @@ export async function POST(
     // Save the plan
     const savedPlan = await db.generatedPlan.create({
       data: {
-        intakeId: params.id,
+        intakeId: id,
         version: nextVersion,
         confidence: plan.confidence,
         assumptions: JSON.stringify(plan.assumptions || []),
